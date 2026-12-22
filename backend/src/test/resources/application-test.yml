@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/ivirral_drive_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata&createDatabaseIfNotExist=true
+    username: ${MYSQL_USER:ivirral}
+    password: ${MYSQL_PASSWORD:ivirralpass}
+  flyway:
+    enabled: true
+    clean-disabled: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+app:
+  razorpay:
+    key-id: ""
+    key-secret: ""
+  notifications:
+    mail-host: ""
+    whatsapp:
+      phone-number-id: ""
+      access-token: ""
+    twilio:
+      account-sid: ""
+      auth-token: ""
+      from-number: ""
+  seed:
+    demo-data: true

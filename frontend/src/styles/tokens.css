@@ -1,0 +1,53 @@
+/* IVIRRAL DRIVE — Dark Luxury Automotive Design Tokens */
+:root {
+  /* Core Surfaces */
+  --bg-obsidian: #070709;
+  --bg-charcoal: #111216;
+  --bg-graphite: #181a20;
+  --bg-elevated: #1f222a;
+  --bg-glass: rgba(17, 18, 22, 0.72);
+  --bg-glass-strong: rgba(12, 13, 17, 0.88);
+
+  /* Metallic Ink & Hairlines */
+  --ink-primary: #f2f4f7;
+  --ink-silver: #d8dce3;
+  --ink-muted: #9299a8;
+  --ink-subtle: #666d7c;
+  --border-subtle: rgba(216, 220, 227, 0.1);
+  --border-strong: rgba(216, 220, 227, 0.22);
+
+  /* Signature Automotive Accent */
+  --accent-orange: #f96302;
+  --accent-orange-hover: #ff7721;
+  --accent-orange-soft: rgba(249, 99, 2, 0.14);
+  --accent-orange-text: #ff9147;
+
+  /* Semantic Status */
+  --status-available: #10b981;
+  --status-available-bg: rgba(16, 185, 129, 0.13);
+  --status-booked: #f59e0b;
+  --status-booked-bg: rgba(245, 158, 11, 0.14);
+  --status-maintenance: #ef4444;
+  --status-maintenance-bg: rgba(239, 68, 68, 0.14);
+  --status-info: #93a8c8;
+  --status-info-bg: rgba(147, 168, 200, 0.14);
+
+  /* Typography */
+  --font-display: 'Syne', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --blur-glass: blur(18px) saturate(140%);
+
+  /* Layout */
+  --container-max: 1380px;
+  --nav-height: 76px;
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+}
