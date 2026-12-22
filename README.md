@@ -1,6 +1,6 @@
 # IVIRRAL DRIVE — Luxury 3D Automotive Showroom, Booking & Fleet Platform
 
-**IVIRRAL DRIVE** is a futuristic, dark-luxury 3D car rental, virtual showroom, and fleet management platform built with **React 19 + TypeScript + Vite + Three.js / React Three Fiber + GSAP + Framer Motion** on the frontend and **Java 21 + Spring Boot 3.4 + Spring Security (JWT + RBAC) + Spring Data JPA + Flyway + MySQL 8.0** on the backend.
+**IVIRRAL DRIVE** is a futuristic, dark-luxury 3D car rental, virtual showroom, and fleet management platform built with **React 19 + TypeScript + Vite + Three.js / React Three Fiber + GSAP + Framer Motion** on the frontend and **Java 21 + Spring Boot 3.4 + Gradle 8.8 + Spring Security (JWT + RBAC) + Spring Data JPA + Flyway + MySQL 8.0** on the backend.
 
 ---
 
@@ -56,7 +56,11 @@ Protected by Spring Security RBAC (`ADMIN`, `FLEET_MANAGER`):
 
 ```text
 ivirral-drive-3d/
-├── backend/                     # Java 21 + Spring Boot 3.4 + Spring Security + JPA + Flyway + OpenPDF
+├── backend/                     # Java 21 + Spring Boot 3.4 + Gradle 8.8 (./gradlew) + JPA + Flyway + OpenPDF
+│   ├── build.gradle             # Gradle build configuration (Java 21 toolchain, bootJar)
+│   ├── settings.gradle          # Gradle project settings
+│   ├── gradlew / gradlew.bat    # Committed Gradle 8.8 Wrapper scripts
+│   ├── gradle/wrapper/          # Gradle Wrapper JAR and properties
 │   ├── src/main/java/com/ivirral/drive/
 │   │   ├── config/              # Idempotent DataSeeder
 │   │   ├── controller/          # Health, Auth, Vehicle, Booking, Payment, Admin REST APIs
@@ -103,10 +107,10 @@ docker compose up --build
 
 ### Option B: Local Development
 1. **Start MySQL 8.0** with database `ivirral_drive` and user `ivirral` / `ivirralpass` (or override via `.env`).
-2. **Backend**:
+2. **Backend (Gradle 8.8 Wrapper)**:
    ```bash
    cd backend
-   mvn spring-boot:run
+   ./gradlew bootRun
    ```
    Flyway automatically creates the schema (`V1`) and seeds all 10 vehicles (`V2`). `DataSeeder` idempotently seeds demo accounts and sample historical analytics records.
 3. **Frontend**:
@@ -162,7 +166,7 @@ The bundled `.glb` files in `frontend/public/models/` are procedural studio 3D a
 ## Running Backend Integration Tests (Live MySQL 8)
 ```bash
 cd backend
-mvn test
+./gradlew test
 ```
 Tests run against the `ivirral_drive_test` schema on MySQL 8 and verify:
 - Overlapping booking conflicts (`409`), capacity checks, and maintenance blocking.

@@ -50,7 +50,7 @@ export const Footer: React.FC = () => (
 
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} IVIRRAL DRIVE — Ivirral Technologies. All rights reserved.</span>
-        <span className="mono">Spring Boot • MySQL 8 InnoDB • React Three Fiber • Razorpay</span>
+        <span className="mono">Spring Boot (Gradle) • MySQL 8 InnoDB • React Three Fiber • Razorpay</span>
       </div>
     </div>
   </footer>
