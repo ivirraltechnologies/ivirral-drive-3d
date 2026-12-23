@@ -19,18 +19,21 @@ public class AdminController {
     private final BookingService bookingService;
     private final PaymentService paymentService;
     private final StorageService storageService;
+    private final MissedCallService missedCallService;
 
     public AdminController(
             AdminService adminService,
             VehicleService vehicleService,
             BookingService bookingService,
             PaymentService paymentService,
-            StorageService storageService) {
+            StorageService storageService,
+            MissedCallService missedCallService) {
         this.adminService = adminService;
         this.vehicleService = vehicleService;
         this.bookingService = bookingService;
         this.paymentService = paymentService;
         this.storageService = storageService;
+        this.missedCallService = missedCallService;
     }
 
     @GetMapping("/analytics")
@@ -153,5 +156,36 @@ public class AdminController {
     @GetMapping("/notifications")
     public List<NotificationLogDto> notifications() {
         return adminService.getRecentNotifications();
+    }
+
+    // --- Missed-Call Auto-Reply ---
+    @GetMapping("/missed-calls/settings")
+    public MissedCallSettingsDto getMissedCallSettings() {
+        return missedCallService.getSettings();
+    }
+
+    @PutMapping("/missed-calls/settings")
+    public MissedCallSettingsDto updateMissedCallSettings(@Valid @RequestBody MissedCallSettingsUpdateRequest request) {
+        return missedCallService.updateSettings(request);
+    }
+
+    @GetMapping("/missed-calls/events")
+    public List<MissedCallEventDto> listMissedCallEvents() {
+        return missedCallService.getRecentEvents();
+    }
+
+    @PostMapping("/missed-calls/trigger")
+    public MissedCallWebhookResponse triggerMissedCall(@Valid @RequestBody MissedCallTriggerRequest request) {
+        MissedCallTriggerRequest manual = new MissedCallTriggerRequest(
+            request.callerPhone(),
+            request.callerName(),
+            request.receiverPhone(),
+            request.provider() == null || request.provider().isBlank() ? "MANUAL_ADMIN" : request.provider(),
+            request.externalCallId(),
+            "missed",
+            request.targetVehicleSlug(),
+            request.bypassCooldown()
+        );
+        return missedCallService.handleMissedCall(manual, request.bypassCooldown());
     }
 }

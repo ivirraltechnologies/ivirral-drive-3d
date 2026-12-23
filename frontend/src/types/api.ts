@@ -311,3 +311,50 @@ export interface IntegrationsStatusResponse {
   integrations: IntegrationStatusItem[];
   flags: Record<string, boolean>;
 }
+
+export interface PublicContactDto {
+  businessPhone: string;
+  bookingWebsiteUrl: string;
+  autoReplyEnabled: boolean;
+}
+
+export interface MissedCallSettingsDto {
+  enabled: boolean;
+  clientBusinessPhone: string;
+  bookingWebsiteUrl: string;
+  smsTemplate: string;
+  whatsappTemplate: string;
+  sendSms: boolean;
+  sendWhatsapp: boolean;
+  cooldownMinutes: number;
+  webhookSecretConfigured: boolean;
+  smsProviderConfigured: boolean;
+  whatsappProviderConfigured: boolean;
+  updatedAt: string;
+}
+
+export interface MissedCallEventDto {
+  id: number;
+  callerPhone: string;
+  callerName?: string | null;
+  receiverPhone?: string | null;
+  provider: string;
+  externalCallId?: string | null;
+  callStatus: string;
+  bookingUrlSent: string;
+  smsMessage?: string | null;
+  whatsappMessage?: string | null;
+  smsStatus: string;
+  whatsappStatus: string;
+  smsProviderResponse?: string | null;
+  whatsappProviderResponse?: string | null;
+  whatsappDirectUrl: string;
+  smsDirectUrl: string;
+  createdAt: string;
+}
+
+export interface MissedCallWebhookResponse {
+  processed: boolean;
+  reason: string;
+  event?: MissedCallEventDto | null;
+}

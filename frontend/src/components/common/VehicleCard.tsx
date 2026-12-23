@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Fuel, Gauge, Users, ArrowUpRight, Box } from 'lucide-react';
+import { Fuel, Gauge, Users, ArrowUpRight, Star } from 'lucide-react';
 import type { VehicleDto } from '../../types/api';
 import { formatINR } from '../../lib/format';
 import { StatusBadge } from './StatusBadge';
@@ -40,7 +40,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, unavailableRe
           </div>
           {vehicle.featuredInShowroom && (
             <span
-              title="Featured in 3D Showroom"
+              title="Flagship Vehicle"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -51,7 +51,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle, unavailableRe
                 whiteSpace: 'nowrap',
               }}
             >
-              <Box size={13} /> 3D
+              <Star size={12} /> Flagship
             </span>
           )}
         </div>

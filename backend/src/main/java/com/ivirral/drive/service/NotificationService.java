@@ -76,8 +76,16 @@ public class NotificationService {
 
     public void notifyBookingEvent(Booking booking, String eventTitle, String messageBody) {
         sendEmail(booking, eventTitle, messageBody);
-        sendWhatsapp(booking, eventTitle + "\n" + messageBody);
-        sendSms(booking, eventTitle + " — " + messageBody);
+        sendWhatsappInternal(booking, booking.getUser(), booking.getCustomerPhone(), "WhatsApp Alert", eventTitle + "\n" + messageBody);
+        sendSmsInternal(booking, booking.getUser(), booking.getCustomerPhone(), "SMS Alert", eventTitle + " — " + messageBody);
+    }
+
+    public NotificationLog sendDirectWhatsapp(String recipientPhone, String subject, String body) {
+        return sendWhatsappInternal(null, null, recipientPhone, subject, body);
+    }
+
+    public NotificationLog sendDirectSms(String recipientPhone, String subject, String body) {
+        return sendSmsInternal(null, null, recipientPhone, subject, body);
     }
 
     private void sendEmail(Booking booking, String subject, String body) {
@@ -113,24 +121,48 @@ public class NotificationService {
         logRepository.save(entry);
     }
 
-    private void sendWhatsapp(Booking booking, String body) {
+    public static String normalizePhoneE164(String rawPhone) {
+        if (rawPhone == null) return "";
+        String cleaned = rawPhone.replaceAll("[^0-9+]", "");
+        String digits = cleaned.replaceAll("[^0-9]", "");
+        if (cleaned.startsWith("+")) {
+            return "+" + digits;
+        }
+        if (digits.length() == 10) {
+            return "+91" + digits;
+        }
+        if (digits.length() == 11 && digits.startsWith("0")) {
+            return "+91" + digits.substring(1);
+        }
+        if (digits.length() == 12 && digits.startsWith("91")) {
+            return "+" + digits;
+        }
+        return "+" + digits;
+    }
+
+    public static String normalizePhoneDigits(String rawPhone) {
+        return normalizePhoneE164(rawPhone).replaceAll("[^0-9]", "");
+    }
+
+    private NotificationLog sendWhatsappInternal(
+            Booking booking, com.ivirral.drive.model.User user, String rawPhone, String subject, String body) {
+        String normalized = normalizePhoneE164(rawPhone);
         NotificationLog entry = new NotificationLog();
         entry.setBooking(booking);
-        entry.setUser(booking.getUser());
+        entry.setUser(user);
         entry.setChannel(NotificationChannel.WHATSAPP);
-        entry.setRecipient(booking.getCustomerPhone());
-        entry.setSubject("WhatsApp Alert");
+        entry.setRecipient(normalized);
+        entry.setSubject(subject);
         entry.setMessagePreview(truncate(body, 600));
 
         if (!isWhatsappConfigured()) {
             entry.setStatus(NotificationStatus.SKIPPED_UNCONFIGURED);
             entry.setProviderResponse("Meta WhatsApp Cloud API not configured (set WHATSAPP_PHONE_NUMBER_ID & WHATSAPP_ACCESS_TOKEN).");
-            logRepository.save(entry);
-            return;
+            return logRepository.save(entry);
         }
 
         try {
-            String digits = booking.getCustomerPhone().replaceAll("[^0-9]", "");
+            String digits = normalizePhoneDigits(rawPhone);
             String url = whatsappApiUrl + "/" + whatsappPhoneId + "/messages";
             Map<String, Object> payload = Map.of(
                 "messaging_product", "whatsapp",
@@ -148,34 +180,35 @@ public class NotificationService {
             entry.setStatus(NotificationStatus.SENT);
             entry.setProviderResponse(truncate(resp, 450));
         } catch (Exception ex) {
-            log.warn("WhatsApp send failed for {}: {}", booking.getBookingReference(), ex.getMessage());
+            log.warn("WhatsApp send failed for {}: {}", normalized, ex.getMessage());
             entry.setStatus(NotificationStatus.FAILED);
             entry.setProviderResponse(truncate(ex.getMessage(), 450));
         }
-        logRepository.save(entry);
+        return logRepository.save(entry);
     }
 
-    private void sendSms(Booking booking, String body) {
+    private NotificationLog sendSmsInternal(
+            Booking booking, com.ivirral.drive.model.User user, String rawPhone, String subject, String body) {
+        String normalized = normalizePhoneE164(rawPhone);
         NotificationLog entry = new NotificationLog();
         entry.setBooking(booking);
-        entry.setUser(booking.getUser());
+        entry.setUser(user);
         entry.setChannel(NotificationChannel.SMS);
-        entry.setRecipient(booking.getCustomerPhone());
-        entry.setSubject("SMS Alert");
+        entry.setRecipient(normalized);
+        entry.setSubject(subject);
         entry.setMessagePreview(truncate(body, 320));
 
         if (!isSmsConfigured()) {
             entry.setStatus(NotificationStatus.SKIPPED_UNCONFIGURED);
             entry.setProviderResponse("Twilio SMS not configured (set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER).");
-            logRepository.save(entry);
-            return;
+            return logRepository.save(entry);
         }
 
         try {
             String url = "https://api.twilio.com/2010-04-01/Accounts/" + twilioSid + "/Messages.json";
             String auth = Base64.getEncoder().encodeToString((twilioSid + ":" + twilioToken).getBytes(StandardCharsets.UTF_8));
             MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-            form.add("To", booking.getCustomerPhone());
+            form.add("To", normalized);
             form.add("From", twilioFrom);
             form.add("Body", truncate(body, 1500));
 
@@ -189,11 +222,11 @@ public class NotificationService {
             entry.setStatus(NotificationStatus.SENT);
             entry.setProviderResponse(truncate(resp, 450));
         } catch (Exception ex) {
-            log.warn("SMS send failed for {}: {}", booking.getBookingReference(), ex.getMessage());
+            log.warn("SMS send failed for {}: {}", normalized, ex.getMessage());
             entry.setStatus(NotificationStatus.FAILED);
             entry.setProviderResponse(truncate(ex.getMessage(), 450));
         }
-        logRepository.save(entry);
+        return logRepository.save(entry);
     }
 
     private boolean hasText(String s) {

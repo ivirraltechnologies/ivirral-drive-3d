@@ -95,8 +95,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/health", "/api/auth/register", "/api/auth/login").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/vehicles/**", "/api/payments/config-status", "/uploads/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/vehicles/*/availability", "/api/vehicles/quote").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/vehicles/**", "/api/payments/config-status", "/api/missed-call/public-contact", "/uploads/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/vehicles/*/availability", "/api/vehicles/quote", "/api/webhooks/missed-call/**").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.DELETE, "/api/admin/vehicles/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/api/admin/payments/*/refund").hasRole("ADMIN")

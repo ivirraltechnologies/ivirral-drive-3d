@@ -16,6 +16,7 @@ import {
   FileDown,
   Download,
   RefreshCw,
+  PhoneMissed,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import type {
@@ -36,8 +37,9 @@ import { formatDateTimeIST, formatINR, localInputToIso, toLocalDateTimeInput } f
 import { StatusBadge } from '../components/common/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import { AdminVehicleModal } from '../components/admin/AdminVehicleModal';
+import { AdminMissedCallsTab } from '../components/admin/AdminMissedCallsTab';
 
-type AdminTab = 'overview' | 'fleet' | 'bookings' | 'maintenance' | 'customers' | 'payments' | 'reports';
+type AdminTab = 'overview' | 'fleet' | 'bookings' | 'missed-calls' | 'maintenance' | 'customers' | 'payments' | 'reports';
 
 export const AdminDashboardPage: React.FC = () => {
   const { user, isStaff, isAdmin } = useAuth();
@@ -189,6 +191,7 @@ export const AdminDashboardPage: React.FC = () => {
             ['overview', 'Overview & Health', LayoutDashboard],
             ['fleet', `Fleet (${vehicles.length})`, Car],
             ['bookings', `Bookings (${bookings.length})`, CalendarClock],
+            ['missed-calls', 'Missed-Call Auto-Reply', PhoneMissed],
             ['maintenance', 'Maintenance', Wrench],
             ['customers', 'Customers', Users],
             ['payments', 'Payments & Refunds', CreditCard],
@@ -213,8 +216,9 @@ export const AdminDashboardPage: React.FC = () => {
             <span className="eyebrow">Operations Command</span>
             <h1 style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.3rem)', marginTop: '0.25rem' }}>
               {tab === 'overview' && 'Fleet Overview & Analytics'}
-              {tab === 'fleet' && 'Manage Fleet Vehicles & 3D Assets'}
+              {tab === 'fleet' && 'Manage Fleet Vehicles & Photos'}
               {tab === 'bookings' && 'Booking Requests & History'}
+              {tab === 'missed-calls' && 'Missed-Call SMS & WhatsApp Auto-Reply'}
               {tab === 'maintenance' && 'Maintenance Schedules'}
               {tab === 'customers' && 'Customer Directory'}
               {tab === 'payments' && 'Payments & Refund Ledger'}
@@ -345,7 +349,6 @@ export const AdminDashboardPage: React.FC = () => {
                       <th>Reg.</th>
                       <th>Specs</th>
                       <th>Daily / Chauffeur</th>
-                      <th>3D Asset</th>
                       <th>Status</th>
                       <th>Actions</th>
                     </tr>
@@ -368,9 +371,6 @@ export const AdminDashboardPage: React.FC = () => {
                         </td>
                         <td className="mono" style={{ fontSize: '0.8rem' }}>
                           {formatINR(v.dailyRate)} / {formatINR(v.chauffeurDailyFee)}
-                        </td>
-                        <td style={{ fontSize: '0.74rem', color: v.model3dIsPlaceholder ? 'var(--ink-muted)' : '#6ee7b7' }}>
-                          {v.model3dUrl ? (v.model3dIsPlaceholder ? 'Studio GLB' : 'Custom GLB') : 'None'}
                         </td>
                         <td>
                           <select
@@ -491,6 +491,11 @@ export const AdminDashboardPage: React.FC = () => {
                   </table>
                 </div>
               </div>
+            )}
+
+            {/* MISSED-CALL AUTO-REPLY */}
+            {tab === 'missed-calls' && (
+              <AdminMissedCallsTab vehicles={vehicles} />
             )}
 
             {/* MAINTENANCE */}

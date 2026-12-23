@@ -1,20 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, CheckCircle2, AlertTriangle, Box, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { api } from '../lib/api';
 import type { AvailabilityResponse, QuoteResponse, VehicleDto } from '../types/api';
 import { formatINR, localInputToIso, toLocalDateTimeInput } from '../lib/format';
 import { StatusBadge } from '../components/common/StatusBadge';
-import { ShowroomCanvas } from '../components/showroom/ShowroomCanvas';
-import type { CameraPreset } from '../components/showroom/CameraRig';
 
 export const VehicleDetailPage: React.FC = () => {
   const { slug = '' } = useParams();
   const [vehicle, setVehicle] = useState<VehicleDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<'3d' | 'photo'>('3d');
-  const [preset, setPreset] = useState<CameraPreset>('hero');
+  const [activeImage, setActiveImage] = useState<string>('');
   const [color, setColor] = useState<{ name: string; hex: string } | null>(null);
 
   const [pickup, setPickup] = useState(toLocalDateTimeInput(24));
@@ -30,8 +27,8 @@ export const VehicleDetailPage: React.FC = () => {
       .getVehicleBySlug(slug)
       .then((v) => {
         setVehicle(v);
+        setActiveImage(v.primaryImageUrl);
         setColor({ name: v.defaultColorName, hex: v.defaultColorHex });
-        setViewMode(v.model3dUrl ? '3d' : 'photo');
       })
       .catch((e) => setError(e instanceof Error ? e.message : 'Vehicle not found.'))
       .finally(() => setLoading(false));
@@ -88,6 +85,7 @@ export const VehicleDetailPage: React.FC = () => {
     );
   }
 
+  const gallery = Array.from(new Set([vehicle.primaryImageUrl, ...(vehicle.galleryImages || [])])).filter(Boolean);
   const chosen = color ?? { name: vehicle.defaultColorName, hex: vehicle.defaultColorHex };
   const bookingDisabled = vehicle.status === 'MAINTENANCE' || (avail !== null && !avail.available);
 
@@ -98,48 +96,32 @@ export const VehicleDetailPage: React.FC = () => {
           <Link to="/fleet" className="btn btn-ghost btn-sm">
             <ArrowLeft size={15} /> Back to Fleet
           </Link>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            {vehicle.model3dUrl && (
-              <button type="button" className={`btn btn-sm ${viewMode === '3d' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setViewMode('3d')}>
-                <Box size={15} /> 3D Studio
-              </button>
-            )}
-            <button type="button" className={`btn btn-sm ${viewMode === 'photo' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setViewMode('photo')}>
-              <ImageIcon size={15} /> Photography
-            </button>
-          </div>
+          <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+            {vehicle.registrationNumber} • Hub: {vehicle.locationCity}
+          </span>
         </div>
 
         <div className="detail-layout">
           <div>
-            <div className="canvas-frame" style={{ minHeight: 460, height: '54vh' }}>
-              {viewMode === '3d' && vehicle.model3dUrl ? (
-                <>
-                  <ShowroomCanvas
-                    modelUrl={vehicle.model3dUrl}
-                    paintHex={chosen.hex}
-                    vehicleSlug={vehicle.slug}
-                    vehicleName={`${vehicle.make} ${vehicle.model}`}
-                    fallbackImageUrl={vehicle.primaryImageUrl}
-                    cameraPreset={preset}
-                  />
-                  <div className="camera-bar">
-                    {(['hero', 'front', 'rear', 'side', 'interior'] as CameraPreset[]).map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        className={`camera-btn ${preset === p ? 'active' : ''}`}
-                        onClick={() => setPreset(p)}
-                      >
-                        {p === 'hero' ? '360°' : p.charAt(0).toUpperCase() + p.slice(1)}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <img src={vehicle.primaryImageUrl} alt={`${vehicle.make} ${vehicle.model}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              )}
+            <div className="gallery-frame">
+              <img src={activeImage || vehicle.primaryImageUrl} alt={`${vehicle.make} ${vehicle.model}`} />
             </div>
+
+            {gallery.length > 1 && (
+              <div className="gallery-thumbs" role="group" aria-label="Vehicle photos">
+                {gallery.map((imgUrl, idx) => (
+                  <button
+                    key={imgUrl}
+                    type="button"
+                    className={`gallery-thumb ${activeImage === imgUrl ? 'active' : ''}`}
+                    onClick={() => setActiveImage(imgUrl)}
+                    aria-label={`View photo ${idx + 1}`}
+                  >
+                    <img src={imgUrl} alt={`${vehicle.model} view ${idx + 1}`} />
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div style={{ marginTop: '2rem' }}>
               <span className="eyebrow">{vehicle.category} • {vehicle.registrationNumber}</span>
@@ -195,7 +177,7 @@ export const VehicleDetailPage: React.FC = () => {
             </div>
 
             <div style={{ marginTop: '1.25rem' }}>
-              <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>Exterior Finish: <strong style={{ color: 'var(--ink-primary)' }}>{chosen.name}</strong></div>
+              <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>Preferred Exterior Finish: <strong style={{ color: 'var(--ink-primary)' }}>{chosen.name}</strong></div>
               <div className="swatch-row">
                 {vehicle.availableColors.map((c) => (
                   <button

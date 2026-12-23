@@ -256,7 +256,9 @@ h4,
 
 .status-created,
 .status-refunded,
-.status-partially_refunded {
+.status-partially_refunded,
+.status-skipped_disabled,
+.status-skipped_cooldown {
   background: var(--status-info-bg);
   color: #cbd5e1;
 }

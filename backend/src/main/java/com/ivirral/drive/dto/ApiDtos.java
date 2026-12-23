@@ -380,4 +380,74 @@ public final class ApiDtos {
         String originalFilename,
         long sizeBytes
     ) {}
+
+    // --- Missed-Call Auto-Reply ---
+    public record PublicContactDto(
+        String businessPhone,
+        String bookingWebsiteUrl,
+        boolean autoReplyEnabled
+    ) {}
+
+    public record MissedCallSettingsDto(
+        boolean enabled,
+        String clientBusinessPhone,
+        String bookingWebsiteUrl,
+        String smsTemplate,
+        String whatsappTemplate,
+        boolean sendSms,
+        boolean sendWhatsapp,
+        Integer cooldownMinutes,
+        boolean webhookSecretConfigured,
+        boolean smsProviderConfigured,
+        boolean whatsappProviderConfigured,
+        Instant updatedAt
+    ) {}
+
+    public record MissedCallSettingsUpdateRequest(
+        boolean enabled,
+        @NotBlank @Size(max = 32) String clientBusinessPhone,
+        @NotBlank @Size(max = 500) String bookingWebsiteUrl,
+        @NotBlank @Size(max = 1000) String smsTemplate,
+        @NotBlank @Size(max = 1500) String whatsappTemplate,
+        boolean sendSms,
+        boolean sendWhatsapp,
+        @NotNull @Min(0) @Max(1440) Integer cooldownMinutes
+    ) {}
+
+    public record MissedCallTriggerRequest(
+        @NotBlank @Size(max = 32) String callerPhone,
+        @Size(max = 120) String callerName,
+        @Size(max = 32) String receiverPhone,
+        @Size(max = 40) String provider,
+        @Size(max = 120) String externalCallId,
+        @Size(max = 40) String callStatus,
+        @Size(max = 120) String targetVehicleSlug,
+        boolean bypassCooldown
+    ) {}
+
+    public record MissedCallEventDto(
+        Long id,
+        String callerPhone,
+        String callerName,
+        String receiverPhone,
+        String provider,
+        String externalCallId,
+        String callStatus,
+        String bookingUrlSent,
+        String smsMessage,
+        String whatsappMessage,
+        String smsStatus,
+        String whatsappStatus,
+        String smsProviderResponse,
+        String whatsappProviderResponse,
+        String whatsappDirectUrl,
+        String smsDirectUrl,
+        Instant createdAt
+    ) {}
+
+    public record MissedCallWebhookResponse(
+        boolean processed,
+        String reason,
+        MissedCallEventDto event
+    ) {}
 }

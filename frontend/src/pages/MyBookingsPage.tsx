@@ -78,7 +78,7 @@ export const MyBookingsPage: React.FC = () => {
           <div style={{ display: 'flex', justifyContent: 'center', padding: '4rem 0' }}><div className="spinner" /></div>
         ) : bookings.length === 0 ? (
           <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
-            No reservations yet. Explore our <Link to="/showroom" style={{ color: 'var(--accent-orange-text)' }}>3D Showroom</Link> to book your first drive.
+            No reservations yet. Explore our <Link to="/fleet" style={{ color: 'var(--accent-orange-text)' }}>10-vehicle fleet</Link> to book your first drive.
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>

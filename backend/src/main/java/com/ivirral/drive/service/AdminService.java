@@ -239,8 +239,8 @@ public class AdminService {
             new IntegrationStatusItem("Asset Storage (Cloudinary)", storageService.isCloudinaryConfigured(),
                 storageService.isCloudinaryConfigured() ? "CLOUDINARY" : "LOCAL_DISK_FALLBACK",
                 storageService.isCloudinaryConfigured()
-                    ? "Uploading images & GLB assets to Cloudinary CDN"
-                    : "Saving uploaded files safely to local /uploads volume (set CLOUDINARY_* for CDN)"),
+                    ? "Uploading vehicle images to Cloudinary CDN"
+                    : "Saving uploaded images safely to local /uploads volume (set CLOUDINARY_* for CDN)"),
             new IntegrationStatusItem("Email (SMTP)", notificationService.isEmailConfigured(),
                 notificationService.isEmailConfigured() ? "LIVE_SMTP" : "UNCONFIGURED",
                 notificationService.isEmailConfigured()
@@ -255,7 +255,15 @@ public class AdminService {
                 notificationService.isSmsConfigured() ? "LIVE_API" : "UNCONFIGURED",
                 notificationService.isSmsConfigured()
                     ? "Sending real SMS alerts via Twilio"
-                    : "Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER")
+                    : "Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM_NUMBER"),
+            new IntegrationStatusItem("Missed-Call Auto-Reply",
+                notificationService.isSmsConfigured() || notificationService.isWhatsappConfigured(),
+                (notificationService.isSmsConfigured() && notificationService.isWhatsappConfigured())
+                    ? "LIVE_SMS_WA"
+                    : (notificationService.isSmsConfigured() || notificationService.isWhatsappConfigured())
+                        ? "PARTIAL"
+                        : "WEBHOOK_READY",
+                "Webhooks active at /api/webhooks/missed-call (/twilio, /exotel); requires Twilio/WhatsApp keys for automated send")
         );
         Map<String, Boolean> flags = new LinkedHashMap<>();
         flags.put("razorpay", paymentService.isConfigured());
@@ -263,6 +271,7 @@ public class AdminService {
         flags.put("email", notificationService.isEmailConfigured());
         flags.put("whatsapp", notificationService.isWhatsappConfigured());
         flags.put("sms", notificationService.isSmsConfigured());
+        flags.put("missedCallAutoReply", notificationService.isSmsConfigured() || notificationService.isWhatsappConfigured());
         return new IntegrationsStatusResponse(items, flags);
     }
 

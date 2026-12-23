@@ -280,6 +280,16 @@ export const BookingPage: React.FC = () => {
           </p>
         </div>
 
+        {searchParams.get('source') === 'missed_call' && (
+          <div className="alert alert-success" id="missed-call-welcome-banner" style={{ marginBottom: '1.25rem' }}>
+            <CheckCircle2 size={18} />
+            <span>
+              <strong>Sorry we missed your call!</strong> Thank you for opening our instant booking link — choose your
+              vehicle and dates below to check live availability and reserve online.
+            </span>
+          </div>
+        )}
+
         <div className="step-track" role="list" aria-label="Booking progress">
           {[
             [1, '1. Select Vehicle'],

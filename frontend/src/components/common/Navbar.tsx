@@ -35,9 +35,6 @@ export const Navbar: React.FC = () => {
             <NavLink to="/" end className="nav-link" id="nav-link-home">
               Experience
             </NavLink>
-            <NavLink to="/showroom" className="nav-link" id="nav-link-showroom">
-              3D Showroom
-            </NavLink>
             <NavLink to="/fleet" className="nav-link" id="nav-link-fleet">
               Fleet (10)
             </NavLink>
@@ -100,7 +97,6 @@ export const Navbar: React.FC = () => {
       {open && (
         <div className="mobile-drawer" role="dialog" aria-label="Mobile navigation">
           <Link to="/" onClick={() => setOpen(false)}>Experience</Link>
-          <Link to="/showroom" onClick={() => setOpen(false)}>3D Showroom</Link>
           <Link to="/fleet" onClick={() => setOpen(false)}>Fleet (10)</Link>
           <Link to="/book" onClick={() => setOpen(false)}>Reserve a Vehicle</Link>
           {user && <Link to="/bookings" onClick={() => setOpen(false)}>My Bookings</Link>}

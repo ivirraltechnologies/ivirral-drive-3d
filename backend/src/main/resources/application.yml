@@ -75,6 +75,10 @@ app:
     gst-rate: 0.18
     advance-percentage: 0.30
     pending-payment-hold-minutes: 15
+  missed-call:
+    webhook-secret: ${MISSED_CALL_WEBHOOK_SECRET:}
+    public-website-url: ${APP_PUBLIC_WEBSITE_URL:http://localhost:5173/book}
+    business-phone: ${CLIENT_BOOKING_PHONE:+91 22 4890 2026}
   seed:
     demo-data: ${SEED_DEMO_DATA:true}
 

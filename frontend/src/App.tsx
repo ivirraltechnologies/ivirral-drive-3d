@@ -5,7 +5,6 @@ import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { Preloader } from './components/common/Preloader';
 import { HomePage } from './pages/HomePage';
-import { ShowroomPage } from './pages/ShowroomPage';
 import { FleetPage } from './pages/FleetPage';
 import { VehicleDetailPage } from './pages/VehicleDetailPage';
 import { BookingPage } from './pages/BookingPage';
@@ -38,7 +37,6 @@ export const App: React.FC = () => {
         <Navbar />
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/showroom" element={<ShowroomPage />} />
           <Route path="/fleet" element={<FleetPage />} />
           <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
           <Route path="/book" element={<BookingPage />} />

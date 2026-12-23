@@ -35,7 +35,6 @@ export const AdminVehicleModal: React.FC<AdminVehicleModalProps> = ({ vehicle, o
   const [defaultColorHex, setDefaultColorHex] = useState(vehicle?.defaultColorHex ?? '#16181d');
   const [locationCity, setLocationCity] = useState(vehicle?.locationCity ?? 'Mumbai');
   const [primaryImageUrl, setPrimaryImageUrl] = useState(vehicle?.primaryImageUrl ?? '/images/fleet-luxury-suv.jpg');
-  const [model3dUrl, setModel3dUrl] = useState(vehicle?.model3dUrl ?? '/models/mahindra-thar-roxx.glb');
   const [description, setDescription] = useState(vehicle?.description ?? '');
 
   const [saving, setSaving] = useState(false);
@@ -74,8 +73,8 @@ export const AdminVehicleModal: React.FC<AdminVehicleModalProps> = ({ vehicle, o
         availableColors: vehicle?.availableColors?.length
           ? vehicle.availableColors
           : [{ name: defaultColorName, hex: defaultColorHex }],
-        model3dUrl,
-        model3dIsPlaceholder: vehicle?.model3dIsPlaceholder ?? true,
+        model3dUrl: vehicle?.model3dUrl ?? undefined,
+        model3dIsPlaceholder: vehicle?.model3dIsPlaceholder ?? false,
         primaryImageUrl,
         galleryImages: vehicle?.galleryImages?.length ? vehicle.galleryImages : [primaryImageUrl],
         highlights: vehicle?.highlights ?? ['24/7 Concierge Support', 'Comprehensive Insurance'],
@@ -93,17 +92,13 @@ export const AdminVehicleModal: React.FC<AdminVehicleModalProps> = ({ vehicle, o
     }
   };
 
-  const handleFileUpload = async (kind: 'image' | 'model', file: File) => {
+  const handleFileUpload = async (_kind: 'image', file: File) => {
     if (!vehicle) return;
-    setUploading(kind);
+    setUploading('image');
     setError(null);
     try {
-      const updated =
-        kind === 'image'
-          ? await api.adminUploadImage(vehicle.id, file)
-          : await api.adminUploadModel(vehicle.id, file);
+      const updated = await api.adminUploadImage(vehicle.id, file);
       setPrimaryImageUrl(updated.primaryImageUrl);
-      setModel3dUrl(updated.model3dUrl ?? '');
       onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed.');
@@ -125,7 +120,7 @@ export const AdminVehicleModal: React.FC<AdminVehicleModalProps> = ({ vehicle, o
         {error && <div className="alert alert-error" style={{ marginBottom: '1rem' }}>{error}</div>}
 
         {vehicle && (
-          <div className="form-grid-2" style={{ marginBottom: '1.25rem', padding: '1rem', background: '#0b0d11', borderRadius: 10, border: '1px solid var(--border-subtle)' }}>
+          <div style={{ marginBottom: '1.25rem', padding: '1rem', background: '#0b0d11', borderRadius: 10, border: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'flex-start' }}>
             <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
               <Upload size={14} /> {uploading === 'image' ? 'Uploading...' : 'Upload Photo (JPG/PNG/WebP)'}
               <input
@@ -133,15 +128,6 @@ export const AdminVehicleModal: React.FC<AdminVehicleModalProps> = ({ vehicle, o
                 accept=".jpg,.jpeg,.png,.webp"
                 hidden
                 onChange={(e) => e.target.files?.[0] && handleFileUpload('image', e.target.files[0])}
-              />
-            </label>
-            <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
-              <Upload size={14} /> {uploading === 'model' ? 'Uploading...' : 'Upload 3D Model (.GLB/.GLTF)'}
-              <input
-                type="file"
-                accept=".glb,.gltf"
-                hidden
-                onChange={(e) => e.target.files?.[0] && handleFileUpload('model', e.target.files[0])}
               />
             </label>
           </div>
@@ -194,14 +180,14 @@ export const AdminVehicleModal: React.FC<AdminVehicleModalProps> = ({ vehicle, o
             <div className="form-group"><label className="form-label">Power / Torque</label><input className="form-input" value={powerSpec} onChange={(e) => setPowerSpec(e.target.value)} /></div>
             <div className="form-group"><label className="form-label">Luggage</label><input className="form-input" value={luggageCapacity} onChange={(e) => setLuggageCapacity(e.target.value)} /></div>
           </div>
-          <div className="form-grid-2">
-            <div className="form-group"><label className="form-label">Primary Image URL</label><input className="form-input" required value={primaryImageUrl} onChange={(e) => setPrimaryImageUrl(e.target.value)} /></div>
-            <div className="form-group"><label className="form-label">3D Model (.glb) URL</label><input className="form-input" value={model3dUrl} onChange={(e) => setModel3dUrl(e.target.value)} /></div>
+          <div className="form-group">
+            <label className="form-label">Primary Image URL</label>
+            <input className="form-input" required value={primaryImageUrl} onChange={(e) => setPrimaryImageUrl(e.target.value)} />
           </div>
           <div className="form-grid-3">
             <div className="form-group"><label className="form-label">Color Name</label><input className="form-input" required value={defaultColorName} onChange={(e) => setDefaultColorName(e.target.value)} /></div>
             <div className="form-group"><label className="form-label">Color Hex</label><input className="form-input" required value={defaultColorHex} onChange={(e) => setDefaultColorHex(e.target.value)} /></div>
-            <div className="form-group"><label className="form-label">Showroom Order</label><input type="number" className="form-input" value={showroomOrder} onChange={(e) => setShowroomOrder(Number(e.target.value))} /></div>
+            <div className="form-group"><label className="form-label">Spotlight Order</label><input type="number" className="form-input" value={showroomOrder} onChange={(e) => setShowroomOrder(Number(e.target.value))} /></div>
           </div>
           <div className="form-grid-2">
             <div className="form-group"><label className="form-label">Torque Spec</label><input className="form-input" value={torqueSpec} onChange={(e) => setTorqueSpec(e.target.value)} /></div>
@@ -209,7 +195,7 @@ export const AdminVehicleModal: React.FC<AdminVehicleModalProps> = ({ vehicle, o
           </div>
           <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.86rem', color: 'var(--ink-silver)' }}>
             <input type="checkbox" checked={featuredInShowroom} onChange={(e) => setFeaturedInShowroom(e.target.checked)} />
-            Feature inside flagship 3D Showroom
+            Feature in homepage Flagship Studio Spotlight
           </label>
           <div className="form-group"><label className="form-label">Description</label><textarea className="form-textarea" value={description} onChange={(e) => setDescription(e.target.value)} /></div>
 

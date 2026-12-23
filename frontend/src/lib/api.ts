@@ -242,4 +242,36 @@ export const api = {
   adminDeleteMaintenance: (id: number) => request<void>(`/api/admin/maintenance/${id}`, { method: 'DELETE' }),
   adminRevenueReport: () => request<RevenueReportDto>('/api/admin/reports/revenue'),
   adminNotifications: () => request<NotificationLogDto[]>('/api/admin/notifications'),
+
+  // Missed-Call Auto-Reply
+  getPublicContact: () =>
+    request<import('../types/api').PublicContactDto>('/api/missed-call/public-contact'),
+  adminGetMissedCallSettings: () =>
+    request<import('../types/api').MissedCallSettingsDto>('/api/admin/missed-calls/settings'),
+  adminUpdateMissedCallSettings: (payload: {
+    enabled: boolean;
+    clientBusinessPhone: string;
+    bookingWebsiteUrl: string;
+    smsTemplate: string;
+    whatsappTemplate: string;
+    sendSms: boolean;
+    sendWhatsapp: boolean;
+    cooldownMinutes: number;
+  }) =>
+    request<import('../types/api').MissedCallSettingsDto>('/api/admin/missed-calls/settings', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  adminGetMissedCallEvents: () =>
+    request<import('../types/api').MissedCallEventDto[]>('/api/admin/missed-calls/events'),
+  adminTriggerMissedCall: (payload: {
+    callerPhone: string;
+    callerName?: string;
+    targetVehicleSlug?: string;
+    bypassCooldown: boolean;
+  }) =>
+    request<import('../types/api').MissedCallWebhookResponse>('/api/admin/missed-calls/trigger', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };
